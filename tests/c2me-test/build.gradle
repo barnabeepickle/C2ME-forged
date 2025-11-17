@@ -29,6 +29,8 @@ afterEvaluate {
     runTestC2MEServer.configure {
         doFirst {
             standardOutput = new RedirectingOutputStream(project, getName())
+            new File(project.getProjectDir(), "build/resources/main").mkdirs()
+            new File(project.getProjectDir(), "build/classes/java/main").mkdirs()
         }
         onlyIf {
             !getRootProject().getProjectDir().toPath().relativize(project.getBuildDir().toPath()).resolve("testServer").toFile().isDirectory()
@@ -39,8 +41,15 @@ afterEvaluate {
 }
 
 dependencies {
-    runtimeOnly project(":tests:test-mod").sourceSets.main.output
-    runtimeOnly project(":").sourceSets.main.output
+    runtimeOnly project(path: ":tests:test-mod", configuration: "namedElements")
+    runtimeOnly project(path: ":", configuration: "namedElements")
+
+    forgeRuntimeLibrary("com.ibm.async:asyncutil:${async_util_version}")
+    forgeRuntimeLibrary("net.objecthunter:exp4j:${exp4j_version}")
+    forgeRuntimeLibrary("org.jctools:jctools-core:${jctools_version}")
+    forgeRuntimeLibrary("io.reactivex.rxjava3:rxjava:${rxjava_version}")
+    forgeRuntimeLibrary("org.reactivestreams:reactive-streams:${reactive_streams_version}")
+    forgeRuntimeLibrary("com.ishland.flowsched:flowsched")
 }
 
 dependencies {

@@ -1,0 +1,33 @@
+modLoader="lowcodefml"
+loaderVersion="*"
+license="MIT"
+issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+clientSideOnly = false
+showAsResourcePack = false
+showAsDataPack = false
+
+[[mods]]
+modId="c2me_fixes_worldgen_vanilla_bugs"
+version="${version}"
+displayName="Concurrent Chunk Management Engine (Fixes/WorldGen/Vanilla Bugs)"
+logoFile="assets/c2me/icon.png"
+authors="RelativityMC, ishland"
+description='''Fixes for some vanilla worldgen crashing bugs'''
+displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
+
+[[mixins]]
+config="c2me-fixes-worldgen-vanilla-bugs.mixins.json"
+
+[[dependencies.c2me_fixes_worldgen_vanilla_bugs]]
+modId = "minecraft"
+type = "required"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.c2me_fixes_worldgen_vanilla_bugs]]
+modId = "c2me_base"
+type = "required"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

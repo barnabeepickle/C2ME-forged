@@ -4,6 +4,7 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtType;
+import org.spongepowered.asm.mixin.Dynamic;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -12,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import java.util.HashMap;
 import java.util.Map;
 
-@Mixin(targets = "net.minecraft.nbt.NbtCompound$1")
+@Mixin(targets = {"net.minecraft.nbt.NbtCompound$1"})
 public abstract class MixinNbtCompound1 implements NbtType<NbtCompound> {
 
     @SuppressWarnings("UnnecessaryQualifiedMemberReference")

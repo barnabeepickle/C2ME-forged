@@ -1,15 +1,16 @@
 package com.ishland.c2me.client.uncapvd.common;
 
-import com.ishland.c2me.base.common.config.ModStatuses;
 import com.ishland.c2me.client.uncapvd.ModuleEntryPoint;
-import net.fabricmc.api.ClientModInitializer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-public class UncapVDInitializer implements ClientModInitializer {
+@Mod("c2me_client_uncapvd")
+public class UncapVDInitializer {
 
-    @Override
-    public void onInitializeClient() {
-        if (ModuleEntryPoint.enabled && ModStatuses.fabric_networking_api_v1) {
-            ClientExtNetworking.registerListeners();
+    public UncapVDInitializer(IEventBus modEventBus) {
+        if (ModuleEntryPoint.enabled) {
+            modEventBus.addListener(RegisterPayloadHandlersEvent.class, ClientExtNetworking::registerListeners);
         }
     }
 

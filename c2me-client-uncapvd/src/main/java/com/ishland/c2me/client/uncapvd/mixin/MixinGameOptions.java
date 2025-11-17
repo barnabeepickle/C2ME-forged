@@ -1,6 +1,5 @@
 package com.ishland.c2me.client.uncapvd.mixin;
 
-import com.ishland.c2me.base.common.config.ModStatuses;
 import com.ishland.c2me.client.uncapvd.common.ClientExtNetworking;
 import com.ishland.c2me.client.uncapvd.common.Config;
 import net.minecraft.client.MinecraftClient;
@@ -33,9 +32,8 @@ public abstract class MixinGameOptions {
     @Inject(method = "sendClientSettings", at = @At("HEAD"))
     private void beforeSendSettings(CallbackInfo ci) {
         if (!Config.enableExtRenderDistanceProtocol) return;
-        if (!ModStatuses.fabric_networking_api_v1) return;
 
-        ClientExtNetworking.sendViewDistance(this.getSyncedOptions().viewDistance());
+        ClientExtNetworking.sendViewDistance(this.getSyncedOptions().viewDistance(), this.client);
 
     }
 

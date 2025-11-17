@@ -4,7 +4,6 @@ import com.ishland.c2me.base.mixin.access.IThreadedAnvilChunkStorage;
 import com.ishland.c2me.notickvd.common.ChunkLevelManagerExtension;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.world.ChunkLevelManager;
@@ -22,15 +21,15 @@ public class C2MECommands {
                                         .requires(unused -> com.ishland.c2me.notickvd.ModuleEntryPoint.enabled)
                                         .executes(C2MECommands::noTickCommand)
                         )
-                        .then(
-                                CommandManager.literal("debug")
-                                        .requires(unused -> FabricLoader.getInstance().isDevelopmentEnvironment())
-//                                        .then(
-//                                                CommandManager.literal("mobcaps")
-//                                                        .requires(unused -> com.ishland.c2me.notickvd.ModuleEntryPoint.enabled)
-//                                                        .executes(C2MECommands::mobcapsCommand)
-//                                        )
-                        )
+//                        .then(
+//                                CommandManager.literal("debug")
+//                                        .requires(unused -> FabricLoader.getInstance().isDevelopmentEnvironment())
+////                                        .then(
+////                                                CommandManager.literal("mobcaps")
+////                                                        .requires(unused -> com.ishland.c2me.notickvd.ModuleEntryPoint.enabled)
+////                                                        .executes(C2MECommands::mobcapsCommand)
+////                                        )
+//                        )
         );
     }
 

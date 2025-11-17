@@ -3,3 +3,10 @@ moduleDependencies(project, [
         "c2me-notickvd",
 ])
 
+jar {
+    manifest {
+        attributes([
+                "MixinConfigs": "c2me-server-utils.mixins.json"
+        ])
+    }
+}

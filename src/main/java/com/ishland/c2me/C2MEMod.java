@@ -1,10 +1,11 @@
 package com.ishland.c2me;
 
 import com.ibm.asyncutil.util.Combinators;
-import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.math.random.ChunkRandom;
 import net.minecraft.util.math.random.LocalRandom;
 import net.minecraft.world.storage.ChunkCompressionFormat;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,11 +21,12 @@ import java.util.concurrent.atomic.AtomicIntegerArray;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
-public class C2MEMod implements ModInitializer {
+@Mod("c2me")
+public class C2MEMod {
     public static final Logger LOGGER = LoggerFactory.getLogger("C2ME");
 
-    @Override
-    public void onInitialize() {
+    public C2MEMod(IEventBus eventBus) {
+        PreLaunchHandler.onPreLaunch();
         if (Boolean.getBoolean("com.ishland.c2me.runCompressionBenchmark")) {
             LOGGER.info("Benchmarking chunk stream speed");
             LOGGER.info("Warming up");

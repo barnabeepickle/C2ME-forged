@@ -21,6 +21,8 @@ import net.minecraft.world.chunk.SerializedChunk;
 import net.minecraft.world.poi.PointOfInterestStorage;
 import net.minecraft.world.storage.StorageKey;
 import net.minecraft.world.storage.VersionedChunkStorage;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.ChunkDataEvent;
 import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
@@ -92,6 +94,7 @@ public abstract class MixinThreadedAnvilChunkStorage extends VersionedChunkStora
 
             this.chunksBeingSavedCount.incrementAndGet();
             SerializedChunk chunkSerializer = SerializedChunk.fromChunk(this.world, chunk);
+            NeoForge.EVENT_BUS.post(new ChunkDataEvent.Save(chunk, chunk.getWorld() != null ? chunk.getWorld() : this.world, chunkSerializer));
             //region start replaced code
             // NbtCompound nbtCompound = ChunkSerializer.serialize(this.world, chunk);
             CompletableFuture<byte[]> serializationFuture = CompletableFuture.supplyAsync(() -> {

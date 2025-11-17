@@ -24,8 +24,8 @@ public class MixinDedicatedServerWatchdog {
 
     @Shadow @Final private static Logger LOGGER;
 
-    @Inject(method = "createCrashReport", at = @At(value = "INVOKE", target = "Ljava/lang/management/ThreadInfo;getThreadId()J"))
-    private static void prependThreadInstrumentation(String message, long threadId, CallbackInfoReturnable<CrashReport> cir, @Local StringBuilder stringBuilder, @Local ThreadInfo threadInfo) {
+    @Inject(method = "createWatchdogCrashReport", at = @At(value = "INVOKE", target = "Ljava/lang/management/ThreadInfo;getThreadId()J"))
+    private static void prependThreadInstrumentation(String message, long threadId, String message1, CallbackInfoReturnable<CrashReport> cir, @Local StringBuilder stringBuilder, @Local ThreadInfo threadInfo) {
         String state = null;
         try {
             state = ThreadInstrumentation.printState(threadInfo);
@@ -37,8 +37,8 @@ public class MixinDedicatedServerWatchdog {
         }
     }
 
-    @Inject(method = "createCrashReport", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/crash/CrashReport;addElement(Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReportSection;", ordinal = 0), locals = LocalCapture.CAPTURE_FAILHARD)
-    private static void addInstrumentationData(String message, long threadId, CallbackInfoReturnable<CrashReport> cir, ThreadMXBean threadMXBean, ThreadInfo[] threadInfos, StringBuilder stringBuilder, Error error, CrashReport crashReport) {
+    @Inject(method = "createWatchdogCrashReport", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/crash/CrashReport;addElement(Ljava/lang/String;)Lnet/minecraft/util/crash/CrashReportSection;", ordinal = 0))
+    private static void addInstrumentationData(String message, long threadId, String message1, CallbackInfoReturnable<CrashReport> cir, @Local CrashReport crashReport) {
         CrashReportSection section = crashReport.addElement("Thread trace dump (obtained on a best-effort basis)");
         try {
             for (Map.Entry<Thread, ThreadState> entry : ThreadInstrumentation.entrySet()) {

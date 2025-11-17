@@ -1,6 +1,6 @@
 plugins {
     id 'java-library'
-    id 'fabric-loom' version '1.10-SNAPSHOT' apply false
+    id 'dev.architectury.loom' version '1.10-SNAPSHOT' apply false
     id "me.champeau.jmh" version "0.7.2"
     id 'com.modrinth.minotaur' version '2.+' apply false
     id 'com.matthewprenger.cursegradle' version '1.4.0' apply false
@@ -32,7 +32,7 @@ configure(allprojects) {
     }
 
     afterEvaluate {
-        if (it.plugins.hasPlugin("fabric-loom")) {
+        if (it.plugins.hasPlugin("dev.architectury.loom")) {
             afterEvaluate {
                 migrateMappings.configure {
                     outputDir = project.file("build/remappedSrc")
@@ -63,28 +63,26 @@ allprojects {
                 includeGroup "com.bawnorton.mixinsquared"
             }
         }
+        maven { url = "https://maven.neoforged.net/releases/" }
     }
 }
 
 configure (allprojects - project(":tests")) {
     if (project != project(":") && project.parent != project(":")) return
 
-    apply plugin: 'fabric-loom'
+    apply plugin: 'dev.architectury.loom'
     apply plugin: 'maven-publish'
 
     dependencies {
         //to change the versions see the gradle.properties file
         minecraft "com.mojang:minecraft:${project.minecraft_version}"
-        mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-        modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-
-        [
-                "fabric-networking-api-v1",
-                "fabric-lifecycle-events-v1",
-        ].forEach {
-            modCompileOnly(fabricApi.module(it, "${project.fabric_version}"))
+        mappings loom.layered {
+            it.mappings("net.fabricmc:yarn:$project.yarn_mappings:v2")
+            it.mappings("dev.architectury:yarn-mappings-patch-neoforge:$project.yarn_mappings_patch_neoforge_version")
         }
+        neoForge "net.neoforged:neoforge:${project.forge_version}"
     }
+
 
     loom {
         def file = project(":c2me-base").file("src/main/resources/c2me-base.accesswidener")
@@ -99,18 +97,25 @@ configure (allprojects - project(":tests")) {
                 ideConfigGenerated project.rootProject == project
             }
         }
+        mixin {
+            useLegacyMixinAp = true
+        }
     }
 
     processResources {
         inputs.property "version", version + "+" + minecraft_version
 
-        filesMatching("fabric.mod.json") {
+        filesMatching("META-INF/neoforge.mods.toml") {
             expand "version": version + "+" + minecraft_version
         }
     }
 
     jar {
         from rootProject.file("LICENSE")
+    }
+
+    remapJar {
+        useMixinAP = true
     }
 
     java {
@@ -149,16 +154,16 @@ configure (allprojects - project(":tests")) {
 configure (allprojects - project(":tests")) {
     dependencies {
         implementation "com.ibm.async:asyncutil:${async_util_version}"
-        implementation "com.electronwill.night-config:toml:${night_config_version}"
+//        implementation "com.electronwill.night-config:toml:${night_config_version}"
         implementation "net.objecthunter:exp4j:${exp4j_version}"
         implementation "org.jctools:jctools-core:${jctools_version}"
-        implementation annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${mixinsquared_version}")
+        compileOnly annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}")
+        implementation "com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${mixinsquared_version}"
         api "com.ishland.flowsched:flowsched"
 
         testImplementation platform("org.junit:junit-bom:${junit_version}")
         testImplementation 'org.junit.jupiter:junit-jupiter'
         testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-        testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
     }
 
     test {
@@ -189,13 +194,20 @@ dependencies {
 //    includeApi project(":libs")
 //    include project(":libs")
     include implementation("com.ibm.async:asyncutil:${async_util_version}")
-    include implementation("com.electronwill.night-config:toml:${night_config_version}")
-    include implementation("com.electronwill.night-config:core:${night_config_version}")
+    forgeRuntimeLibrary("com.ibm.async:asyncutil:${async_util_version}")
+//    include implementation("com.electronwill.night-config:toml:${night_config_version}")
+//    include implementation("com.electronwill.night-config:core:${night_config_version}")
     include implementation("net.objecthunter:exp4j:${exp4j_version}")
+    forgeRuntimeLibrary("net.objecthunter:exp4j:${exp4j_version}")
     include implementation("org.jctools:jctools-core:${jctools_version}")
-    include implementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:${mixinsquared_version}"))
+    forgeRuntimeLibrary("org.jctools:jctools-core:${jctools_version}")
+    compileOnly annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:${mixinsquared_version}")
+    include implementation("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:${mixinsquared_version}")
     include "io.reactivex.rxjava3:rxjava:${rxjava_version}"
+    forgeRuntimeLibrary "io.reactivex.rxjava3:rxjava:${rxjava_version}"
     include "org.reactivestreams:reactive-streams:${reactive_streams_version}"
+    forgeRuntimeLibrary "org.reactivestreams:reactive-streams:${reactive_streams_version}"
+    forgeRuntimeLibrary("com.ishland.flowsched:flowsched")
 //    include implementation("com.ishland.flowsched:flowsched")
 
     // PSA: Some older mods, compiled on Loom 0.2.1, might have outdated Maven POMs.
@@ -243,20 +255,19 @@ if (System.getenv("CURSEFORGE_TOKEN")) {
 subprojects.forEach { remapJar.dependsOn("${it.path}:remapJar") }
 
 dependencies {
-    afterEvaluate {
-        (subprojects - project(":tests")).forEach {
-            if (it.parent != project(":")) return
+    (subprojects - project(":tests")).forEach {
+        if (it.parent != project(":")) return
 
-            def projectName = it.name
-            api project(path: ":${projectName}", configuration: "namedElements")
-            include project("${projectName}:")
-        }
+        def projectName = it.name
+        api project(path: ":${projectName}", configuration: "namedElements")
+        include project("${projectName}:")
     }
 }
 
 String getVersionSuffix() {
     def stdout = providers.exec {
         commandLine 'git', 'describe', '--tags', '--dirty', '--broken'
+        workingDir = project.file("..")
     }.standardOutput.asText.get()
     stdout = stdout.toString().strip()
     def suffix = ""

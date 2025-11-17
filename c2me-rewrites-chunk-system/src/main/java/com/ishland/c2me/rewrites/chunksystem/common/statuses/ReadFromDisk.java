@@ -1,7 +1,6 @@
 package com.ishland.c2me.rewrites.chunksystem.common.statuses;
 
 import com.ishland.c2me.base.common.GlobalExecutors;
-import com.ishland.c2me.base.common.config.ModStatuses;
 import com.ishland.c2me.base.common.registry.SerializerAccess;
 import com.ishland.c2me.base.common.theinterface.IDirectStorage;
 import com.ishland.c2me.base.common.threadstate.ThreadInstrumentation;
@@ -39,6 +38,8 @@ import net.minecraft.world.chunk.SerializedChunk;
 import net.minecraft.world.chunk.UpgradeData;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WrapperProtoChunk;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.ChunkDataEvent;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -90,12 +91,14 @@ public class ReadFromDisk extends NewChunkStatus {
                 .map(chunkSerializer -> {
                     try (var ignored = ThreadInstrumentation.getCurrent().begin(new ChunkTaskWork(context, this, true))) {
                         if (chunkSerializer.isPresent()) {
-                            return chunkSerializer.get().convert(
+                            ProtoChunk chunk = chunkSerializer.get().convert(
                                     ((IThreadedAnvilChunkStorage) context.tacs()).getWorld(),
                                     ((IThreadedAnvilChunkStorage) context.tacs()).getPointOfInterestStorage(),
                                     ((IVersionedChunkStorage) context.tacs()).invokeGetStorageKey(),
                                     context.holder().getKey()
                             );
+                            NeoForge.EVENT_BUS.post(new ChunkDataEvent.Load(chunk, chunkSerializer.get()));
+                            return chunk;
                         } else {
                             return createEmptyProtoChunk(context);
                         }
@@ -166,7 +169,7 @@ public class ReadFromDisk extends NewChunkStatus {
                             worldChunk.setLoadedToWorld(false);
                         }
 
-                        if (loadedToWorld.get() && ModStatuses.fabric_lifecycle_events_v1 && chunk instanceof WorldChunk worldChunk) {
+                        if (loadedToWorld.get() && chunk instanceof WorldChunk worldChunk) {
                             LifecycleEventInvoker.invokeChunkUnload(((IThreadedAnvilChunkStorage) context.tacs()).getWorld(), worldChunk);
                         }
 
@@ -221,7 +224,7 @@ public class ReadFromDisk extends NewChunkStatus {
             SerializedChunk serializer = SerializedChunk.fromChunk(((IThreadedAnvilChunkStorage) context.tacs()).getWorld(), chunk);
             return CompletableFuture.supplyAsync(() -> {
                         try (var ignored = ThreadInstrumentation.getCurrent().begin(new ChunkTaskWork(context, this, false))) {
-                            return SerializerAccess.getSerializer().serialize(serializer);
+                            return SerializerAccess.getSerializer().serialize(serializer, false);
                         }
                     }, GlobalExecutors.prioritizedScheduler.executor(16) /* boost priority as we are serializing an unloaded chunk */)
                     .thenCompose((either) -> {

@@ -3,3 +3,10 @@ moduleDependencies(project, [
         "c2me-opts-worldgen-general",
 ])
 
+jar {
+    manifest {
+        attributes([
+                "MixinConfigs": "c2me-opts-worldgen-vanilla.mixins.json"
+        ])
+    }
+}

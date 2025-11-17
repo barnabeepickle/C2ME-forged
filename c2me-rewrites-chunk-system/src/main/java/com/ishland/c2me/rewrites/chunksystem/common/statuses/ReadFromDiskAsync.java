@@ -1,5 +1,10 @@
 package com.ishland.c2me.rewrites.chunksystem.common.statuses;
 
+import com.ishland.c2me.base.common.GlobalExecutors;
+import com.ishland.c2me.base.common.registry.SerializerAccess;
+import com.ishland.c2me.base.common.scheduler.IVanillaChunkManager;
+import com.ishland.c2me.base.common.theinterface.IDirectStorage;
+import com.ishland.c2me.base.common.util.HookCompatibility;
 import com.ishland.c2me.base.common.threadstate.ThreadInstrumentation;
 import com.ishland.c2me.base.common.util.RxJavaUtils;
 import com.ishland.c2me.base.mixin.access.IThreadedAnvilChunkStorage;
@@ -16,8 +21,19 @@ import io.reactivex.rxjava3.core.Single;
 import io.reactivex.rxjava3.schedulers.Schedulers;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.ReferenceArrayList;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.world.ServerChunkLoadingManager;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.ProtoChunk;
+import net.minecraft.world.chunk.SerializedChunk;
+import net.minecraft.world.chunk.UpgradeData;
+import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.chunk.WrapperProtoChunk;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.level.ChunkDataEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,13 +67,15 @@ public class ReadFromDiskAsync extends ReadFromDisk {
                         if (chunkSerializer.isPresent()) {
                             ChunkIoMainThreadTaskUtils.push(mainThreadQueue);
                             try {
+                                ProtoChunk chunk = chunkSerializer.get().convert(
+                                        ((IThreadedAnvilChunkStorage) context.tacs()).getWorld(),
+                                        ((IThreadedAnvilChunkStorage) context.tacs()).getPointOfInterestStorage(),
+                                        ((IVersionedChunkStorage) context.tacs()).invokeGetStorageKey(),
+                                        context.holder().getKey()
+                                );
+                                mainThreadQueue.add(() -> NeoForge.EVENT_BUS.post(new ChunkDataEvent.Load(chunk, chunkSerializer.get())));
                                 return Pair.of(
-                                        chunkSerializer.get().convert(
-                                                ((IThreadedAnvilChunkStorage) context.tacs()).getWorld(),
-                                                ((IThreadedAnvilChunkStorage) context.tacs()).getPointOfInterestStorage(),
-                                                ((IVersionedChunkStorage) context.tacs()).invokeGetStorageKey(),
-                                                context.holder().getKey()
-                                        ),
+                                        chunk,
                                         mainThreadQueue
                                 );
                             } finally {

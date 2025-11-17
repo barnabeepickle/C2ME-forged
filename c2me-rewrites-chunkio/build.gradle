@@ -3,3 +3,10 @@ moduleDependencies(project, [
         "c2me-opts-chunkio",
 ])
 
+jar {
+    manifest {
+        attributes([
+                "MixinConfigs": "c2me-rewrites-chunkio.mixins.json"
+        ])
+    }
+}

@@ -2,8 +2,8 @@ package com.ishland.c2me.base;
 
 import com.ishland.c2me.base.common.config.ConfigSystem;
 import io.netty.util.internal.PlatformDependent;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.objecthunter.exp4j.ExpressionBuilder;
 import net.objecthunter.exp4j.function.Function;
 
@@ -46,18 +46,6 @@ public class ModuleEntryPoint {
                     """)
             .getLong(Thread.NORM_PRIORITY - 1, Thread.NORM_PRIORITY - 1, ConfigSystem.LongChecks.POSITIVE_VALUES_ONLY);
 
-    public static final boolean disableLoggingShutdownHook = new ConfigSystem.ConfigAccessor()
-            .key("fixes.disableLoggingShutdownHook")
-            .comment("""
-                    
-                    Whether to disable the shutdown hook of log4j2 on dedicated servers.
-                    Enabling this also makes the JVM exit when the dedicated server is considered fully shut down.
-                    This option have no effect on client-side.
-                    We has historically been doing this, and this config option allows you to disable this behavior.
-                    """.indent(1))
-            .incompatibleMod("textile_backup", "*")
-            .getBoolean(true, false);
-
     public static final boolean preventEarlyClientMovementTicks = new ConfigSystem.ConfigAccessor()
             .key("fixes.preventEarlyClientMovementTicks")
             .comment("""
@@ -95,7 +83,7 @@ public class ModuleEntryPoint {
                         .build()
                         .setVariable("is_windows", PlatformDependent.isWindows() ? 1 : 0)
                         .setVariable("is_j9vm", PlatformDependent.isJ9Jvm() ? 1 : 0)
-                        .setVariable("is_client", FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT ? 1 : 0)
+                        .setVariable("is_client", FMLEnvironment.dist == Dist.CLIENT ? 1 : 0)
                         .setVariable("cpus", Runtime.getRuntime().availableProcessors())
                         .setVariable("mem_gb", Runtime.getRuntime().maxMemory() / 1024.0 / 1024.0 / 1024.0)
                         .evaluate()

@@ -36,7 +36,8 @@
 package com.ishland.c2me.fixes.worldgen.threading_issues.common.debug;
 
 import it.unimi.dsi.fastutil.objects.Object2ReferenceOpenHashMap;
-import net.fabricmc.loader.api.FabricLoader;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLLoader;
 import org.jetbrains.annotations.Nullable;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -184,7 +185,7 @@ public class SMAPSourceDebugExtension {
             return null;
         }
         if (path == null) return null;
-        final Path gameDir = FabricLoader.getInstance().getGameDir().toAbsolutePath().normalize();
+        final Path gameDir = FMLLoader.getGamePath().toAbsolutePath().normalize();
         return gameDir.relativize(path).toString();
     }
 

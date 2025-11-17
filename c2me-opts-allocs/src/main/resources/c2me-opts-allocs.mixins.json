@@ -5,8 +5,6 @@
   "plugin": "com.ishland.c2me.opts.allocs.MixinPlugin",
   "mixins": [
     "MixinIdentifier",
-    "MixinNbtCompound",
-    "MixinNbtCompound1",
     "MixinNbtList",
     "MixinUtil",
     "object_pooling_caching.MixinConfiguredFeature",

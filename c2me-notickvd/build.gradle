@@ -3,3 +3,12 @@ moduleDependencies(project, [
         "c2me-rewrites-chunk-system",
 ])
 
+test.enabled = false // TODO unit testing on NF
+
+jar {
+    manifest {
+        attributes([
+                "MixinConfigs": "c2me-notickvd.mixins.json"
+        ])
+    }
+}

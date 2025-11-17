@@ -2,3 +2,10 @@ moduleDependencies(project, [
         "c2me-base",
 ])
 
+jar {
+    manifest {
+        attributes([
+                "MixinConfigs": "c2me-opts-math.mixins.json"
+        ])
+    }
+}

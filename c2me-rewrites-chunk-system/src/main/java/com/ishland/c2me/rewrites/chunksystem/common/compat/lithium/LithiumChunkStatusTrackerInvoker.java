@@ -1,8 +1,8 @@
 package com.ishland.c2me.rewrites.chunksystem.common.compat.lithium;
 
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.ChunkPos;
+import net.neoforged.fml.loading.FMLLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,8 +22,8 @@ public class LithiumChunkStatusTrackerInvoker {
         try {
             clazzChunkStatusTracker = Class.forName("net.caffeinemc.mods.lithium.common.world.chunk.ChunkStatusTracker");
         } catch (ClassNotFoundException e) {
-            if (FabricLoader.getInstance().isModLoaded("lithium")) {
-                LOGGER.warn("Couldn't find net.caffeinemc.mods.lithium.common.world.chunk.ChunkStatusTracker, yet fabric claims lithium is there. Curious");
+            if (lithiumExists()) {
+                LOGGER.warn("Couldn't find net.caffeinemc.mods.lithium.common.world.chunk.ChunkStatusTracker, yet FML claims lithium is there. Curious");
             }
             clazzChunkStatusTracker = null;
         }
@@ -32,18 +32,22 @@ public class LithiumChunkStatusTrackerInvoker {
             try {
                 methodOnChunkInaccessible = clazzChunkStatusTracker.getMethod("onChunkInaccessible", ServerWorld.class, ChunkPos.class);
             } catch (NoSuchMethodException e) {
-                LOGGER.warn("Couldn't find net.caffeinemc.mods.lithium.common.world.chunk.ChunkStatusTracker#onChunkInaccessible(ServerWorld, ChunkPos), yet fabric claims lithium is there. Curious");
+                LOGGER.warn("Couldn't find net.caffeinemc.mods.lithium.common.world.chunk.ChunkStatusTracker#onChunkInaccessible(ServerWorld, ChunkPos), yet FML claims lithium is there. Curious");
                 methodOnChunkInaccessible = null;
             }
             if (methodOnChunkInaccessible != null) {
                 try {
                     mh_onChunkInaccessible = MethodHandles.lookup().unreflect(methodOnChunkInaccessible);
                 } catch (IllegalAccessException e) {
-                    LOGGER.warn("Couldn't access net.caffeinemc.mods.lithium.common.world.chunk.ChunkStatusTracker#onChunkInaccessible(ServerWorld, ChunkPos), yet fabric claims lithium is there. Curious", e);
+                    LOGGER.warn("Couldn't access net.caffeinemc.mods.lithium.common.world.chunk.ChunkStatusTracker#onChunkInaccessible(ServerWorld, ChunkPos), yet FML claims lithium is there. Curious", e);
                 }
             }
         }
         MH_onChunkInaccessible = mh_onChunkInaccessible;
+    }
+
+    private static boolean lithiumExists() {
+        return FMLLoader.getLoadingModList().getMods().stream().anyMatch(modInfo1 -> modInfo1.getModId().equals("lithium"));
     }
 
     public static void invokeOnChunkInaccessible(ServerWorld world, ChunkPos pos) {

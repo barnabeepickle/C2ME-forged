@@ -1,6 +1,5 @@
 package com.ishland.c2me;
 
-import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.MixinEnvironment;
@@ -12,9 +11,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class PreLaunchHandler implements PreLaunchEntrypoint {
-    @Override
-    public void onPreLaunch() {
+public class PreLaunchHandler {
+    static void onPreLaunch() {
         if (Boolean.getBoolean("com.ishland.c2me.mixin.doAudit")) {
             Logger auditLogger = LoggerFactory.getLogger("C2ME Mixin Audit");
             try {

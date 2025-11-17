@@ -19,6 +19,14 @@ remapJar {
     input = shadowJar.archiveFile
     archiveFileName = shadowJar.archiveFileName.get().replaceAll("-dev\\.jar\$", ".jar")
     addNestedDependencies = true
+    atAccessWideners.add("c2me-base.accesswidener")
     dependsOn shadowJar
 }
 
+jar {
+    manifest {
+        attributes([
+                "MixinConfigs": "c2me-base.mixins.json"
+        ])
+    }
+}

@@ -1,11 +1,19 @@
 package com.ishland.c2me.base;
 
 import com.ishland.c2me.base.common.config.ConfigSystem;
-import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
-public class C2MEBaseMod implements PreLaunchEntrypoint {
-    @Override
-    public void onPreLaunch() {
+@Mod("c2me_base")
+public class C2MEBaseMod {
+
+    public C2MEBaseMod(IEventBus modEventBus) {
+        modEventBus.addListener(this::commonSetup);
+    }
+
+    private void commonSetup(FMLCommonSetupEvent event) {
         ConfigSystem.flushConfig();
     }
+
 }

@@ -12,7 +12,6 @@ import com.ishland.c2me.rewrites.chunk_serializer.common.utils.StarLightUtil;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.shorts.ShortList;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -146,7 +145,7 @@ public final class ChunkDataSerializer {
     private static final int STARLIGHT_LIGHT_VERSION = 8;
 
     // TODO: validating starlight compatibility?
-    private static final boolean STARLIGHT = FabricLoader.getInstance().isModLoaded("starlight");
+    private static final boolean STARLIGHT = false; // TODO starlight doesn't exist on forge (yet)
 
     /**
      * Mirror of {@link SerializedChunk#serialize(ServerWorld, Chunk)}

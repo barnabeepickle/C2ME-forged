@@ -35,6 +35,9 @@ public class ModuleMixinPlugin implements IMixinConfigPlugin {
             }
         } catch (Throwable t) {
             LOGGER.warn("Error loading module entrypoint: {}", targetClass, t);
+            if (t instanceof UnsupportedClassVersionError) {
+                isEnabled = false;
+            }
         }
         if (!isEnabled) {
             LOGGER.info("Disabling {}", mixinPackage);

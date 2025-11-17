@@ -55,17 +55,16 @@
     "access.IXoroshiro128PlusPlusRandom",
     "access.IXoroshiro128PlusPlusRandomDeriver",
     "access.IXoroshiro128PlusPlusRandomImpl",
-    "access.fapi.IArrayBackedEvent",
     "client_movement.MixinPlayerEntity",
     "instrumentation.MixinServerChunkManager",
     "report.MixinDedicatedServerWatchdog",
     "scheduler.MixinServerChunkManager",
     "scheduler.MixinThreadedAnvilChunkStorage",
-    "theinterface.MixinStorageIoWorker",
-    "util.log4j2shutdownhookisnomore.MixinMain",
-    "util.log4j2shutdownhookisnomore.MixinMinecraftDedicatedServer"
+    "theinterface.MixinStorageIoWorker"
   ],
   "client": [
+    "network.MixinClientCommonNetworkHandler",
     "client_movement.MixinClientPlayerEntity"
+
   ]
 }

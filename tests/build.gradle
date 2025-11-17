@@ -1,11 +1,11 @@
 allprojects {
 //    apply plugin: 'com.ishland.curseforge.modpackresolver'
-    apply plugin: 'fabric-loom'
+    apply plugin: 'dev.architectury.loom'
     apply plugin: 'java-library'
 
     java {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_21
+        targetCompatibility = JavaVersion.VERSION_21
     }
 
     group = project.maven_group + ".tests"
@@ -25,6 +25,7 @@ allprojects {
             url = "https://www.cursemaven.com"
             content { includeGroup "curse.maven" }
         }
+        maven { url = "https://maven.neoforged.net/releases/" }
     }
     loom {
         accessWidenerPath = project(":c2me-base").file("src/main/resources/c2me-base.accesswidener")
@@ -39,18 +40,17 @@ allprojects {
     }
     dependencies {
         minecraft "com.mojang:minecraft:${project.minecraft_version}"
-        mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
-        modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
-//        modApi 'com.github.astei:lazydfu:0.1.2'
-//        modApi('com.github.RelativityMC:Starlight:03ab3acd94') {
-//            transitive = false
-//        }
+        mappings loom.layered {
+            it.mappings("net.fabricmc:yarn:$project.yarn_mappings:v2")
+            it.mappings("dev.architectury:yarn-mappings-patch-neoforge:$project.yarn_mappings_patch_neoforge_version")
+        }
+        neoForge "net.neoforged:neoforge:${project.forge_version}"
         implementation "com.ibm.async:asyncutil:${async_util_version}"
     }
     processResources {
         inputs.property "version", version
 
-        filesMatching("fabric.mod.json") {
+        filesMatching("META-INF/neoforge.mods.toml") {
             expand "version": version
         }
     }

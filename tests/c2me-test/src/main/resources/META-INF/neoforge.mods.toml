@@ -1,0 +1,21 @@
+modLoader="lowcodefml"
+loaderVersion="*"
+license="MIT"
+issueTrackerURL="https://github.com/RelativityMC/C2ME-neoforge/issues"
+clientSideOnly = false
+showAsResourcePack = false
+showAsDataPack = false
+
+[[mods]]
+modId="c2me_testc2meserver"
+version="${version}"
+logoFile="assets/c2me/icon.png"
+authors="RelativityMC, ishland"
+displayURL = "https://github.com/RelativityMC/C2ME-neoforge"
+
+[[dependencies.c2me_testc2meserver]]
+modId = "minecraft"
+type = "required"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"

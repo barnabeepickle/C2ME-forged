@@ -4,6 +4,14 @@ moduleDependencies(project, [
         "c2me-base",
 ])
 
+jar {
+    manifest {
+        attributes([
+                "MixinConfigs": "c2me-opts-natives-math.mixins.json"
+        ])
+    }
+}
+
 java {
     sourceCompatibility = JavaVersion.VERSION_22
     targetCompatibility = JavaVersion.VERSION_22

@@ -1,3 +1,13 @@
 moduleDependencies(project, [
         "c2me-base",
 ])
+
+test.enabled = false // TODO unit testing on NF
+
+jar {
+    manifest {
+        attributes([
+                "MixinConfigs": "c2me-rewrites-chunk-serializer.mixins.json"
+        ])
+    }
+}

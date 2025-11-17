@@ -1,14 +1,18 @@
 package com.ishland.c2me.notickvd.common;
 
-import com.ishland.c2me.base.common.config.ModStatuses;
 import com.ishland.c2me.notickvd.ModuleEntryPoint;
-import net.fabricmc.api.ModInitializer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
-public class NoTickVDInitializer implements ModInitializer {
-    @Override
-    public void onInitialize() {
-        if (ModuleEntryPoint.enabled && Config.enableExtRenderDistanceProtocol && ModStatuses.fabric_networking_api_v1) {
-            ServerExtNetworking.registerListeners();
+@Mod("c2me_notickvd")
+public class NoTickVDInitializer {
+
+    public NoTickVDInitializer(IEventBus modEventBus) {
+        if (ModuleEntryPoint.enabled && Config.enableExtRenderDistanceProtocol) {
+            modEventBus.addListener(RegisterPayloadHandlersEvent.class, ServerExtNetworking::registerListeners);
         }
     }
+
 }

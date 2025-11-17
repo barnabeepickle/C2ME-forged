@@ -2,8 +2,6 @@ package com.ishland.c2me.base.common.registry;
 
 import com.ibm.asyncutil.util.Either;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.SerializedChunk;
 
 /**
@@ -11,7 +9,7 @@ import net.minecraft.world.chunk.SerializedChunk;
  */
 public class SerializerAccess {
 
-    private final static Serializer VANILLA = serializable -> Either.left(serializable.serialize());
+    public final static Serializer VANILLA = (serializable, preferNbtCompound) -> Either.left(serializable.serialize());
 
     private static Serializer activeSerializer = null;
 
@@ -31,7 +29,7 @@ public class SerializerAccess {
 
     public interface Serializer {
 
-        com.ibm.asyncutil.util.Either<NbtCompound, byte[]> serialize(SerializedChunk serializable);
+        com.ibm.asyncutil.util.Either<NbtCompound, byte[]> serialize(SerializedChunk serializable, boolean preferNbtCompound);
 
     }
 

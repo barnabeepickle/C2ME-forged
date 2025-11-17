@@ -15,7 +15,7 @@ public class MixinClientPlayerEntity implements PlayerEntityExtension {
 
     @Override
     public void c2me$onForcedLoaded() {
-        this.networkHandler.sendPacket(new PlayerLoadedC2SPacket());
+        this.networkHandler.send(new PlayerLoadedC2SPacket());
     }
 
 }

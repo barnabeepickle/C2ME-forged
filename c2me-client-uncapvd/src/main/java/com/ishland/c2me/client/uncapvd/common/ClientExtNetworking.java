@@ -1,10 +1,14 @@
 package com.ishland.c2me.client.uncapvd.common;
 
+import com.ishland.c2me.base.common.network.ClientChannelRegisterPayloadEvent;
 import com.ishland.c2me.base.common.network.ExtRenderDistance;
-import net.fabricmc.fabric.api.client.networking.v1.C2SPlayChannelEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayNetworkHandler;
+import net.minecraft.network.NetworkPhase;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -14,19 +18,21 @@ public class ClientExtNetworking {
 
     public static final Logger LOGGER = LoggerFactory.getLogger("C2ME ClientExtNetworking");
 
-    public static void sendViewDistance(int viewDistance) {
-        if (!MinecraftClient.getInstance().isOnThread()) {
+    public static void sendViewDistance(int viewDistance, MinecraftClient client) {
+        if (!client.isOnThread()) {
             new IllegalStateException("Tried to send packet not on client thread!").printStackTrace();
             return;
         }
-        if (catchExceptions(() -> ClientPlayNetworking.canSend(ExtRenderDistance.ID))) {
+        ClientPlayNetworkHandler handler = client.getNetworkHandler();
+        if (handler == null) return;
+        if (handler.getPhase() == NetworkPhase.PLAY && NetworkRegistry.hasChannel(handler, ExtRenderDistance.ID.id())) {
             LOGGER.info("Changing view distance to {} (play stage)", viewDistance);
-            ClientPlayNetworking.send(new ExtRenderDistance(viewDistance));
+            PacketDistributor.sendToServer(new ExtRenderDistance(viewDistance));
             return;
         }
-        if (catchExceptions(() -> ClientConfigurationNetworking.canSend(ExtRenderDistance.ID))) {
+        if (handler.getPhase() == NetworkPhase.CONFIGURATION && NetworkRegistry.hasChannel(handler, ExtRenderDistance.ID.id())) {
             LOGGER.info("Changing view distance to {} (config stage)", viewDistance);
-            ClientConfigurationNetworking.send(new ExtRenderDistance(viewDistance));
+            PacketDistributor.sendToServer(new ExtRenderDistance(viewDistance));
             return;
         }
     }
@@ -39,10 +45,10 @@ public class ClientExtNetworking {
         }
     }
 
-    public static void registerListeners() {
-        ExtRenderDistance.init();
-        C2SPlayChannelEvents.REGISTER.register((handler, sender, client, channels) -> {
-            if (channels.contains(ExtRenderDistance.ID.id())) {
+    public static void registerListeners(final RegisterPayloadHandlersEvent event) {
+        ExtRenderDistance.register(event);
+        NeoForge.EVENT_BUS.addListener(ClientChannelRegisterPayloadEvent.class, event1 -> {
+            if (event1.getChannels().contains(ExtRenderDistance.ID.id())) {
                 if (Config.enableExtRenderDistanceProtocol) {
                     LOGGER.info("Joined server with {} support", ExtRenderDistance.ID.id());
                     MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.sendClientSettings());
