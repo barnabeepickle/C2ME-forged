@@ -102,7 +102,7 @@ configure (allprojects - project(":tests")) {
     processResources {
         inputs.property "version", version + "+" + minecraft_version
 
-        filesMatching('META-INF/mods.toml') {
+        filesMatching("META-INF/mods.toml") {
             expand "version": version + "+" + minecraft_version
         }
     }
@@ -264,7 +264,7 @@ dependencies {
 String getVersionSuffix() {
     def stdout = providers.exec {
         commandLine 'git', 'describe', '--tags', '--dirty', '--broken'
-        workingDir = project.file("..")
+        workingDir = project.file(".")
     }.standardOutput.asText.get()
     stdout = stdout.toString().strip()
     def suffix = ""
